@@ -64,13 +64,19 @@ Incident cryptococcosis, identified from ICD-9-CM and ICD-10-CM diagnosis codes 
 **Claim algorithm (Decision D3, settled 27 November 2026).** A diagnosis is established by either:
 
 - one inpatient claim carrying a code; or
-- two claims of any other type carrying a code, on different service dates no more than 365 days apart.
+- two claims of any other type carrying a code, with service dates 1 to 365 days apart inclusive.
 
-Records on the same service date count once, so a single visit that lists the code in several line items or diagnosis positions does not meet the rule. A code in any diagnosis position counts. The rule follows studies of infections after kidney transplant in USRDS claims [@naik2016infections]. Administrative codes for invasive fungal infection misclassify some cases [@chang2008aspergillosis], so an inpatient-only definition is a sensitivity analysis ([Section 9](#9-sensitivity-analyses)).
+A claim's service date is its first day of service, including for claims that span several days. Records on the same service date count once, so a single visit that lists the code in several line items or diagnosis positions does not meet the rule. When an inpatient claim and other records carrying a code share a service date, the inpatient claim establishes the diagnosis on that date. A code in any diagnosis position counts.
+
+The rule adapts one used for urinary tract infection, pneumonia and sepsis in the first year after kidney transplant: one inpatient claim, or two outpatient claims on separate dates [@naik2016infections]. The 365-day limit, its use over the whole study period and the inclusion of every non-inpatient claim type are this study's choices. ICD-9-CM codes for invasive aspergillosis identify cases imperfectly [@chang2008aspergillosis], and cryptococcosis codes may do the same, so an inpatient-only definition is a sensitivity analysis ([Section 9](#9-sensitivity-analyses)).
 
 ### 5.2 Diagnosis date
 
-The service date of the first qualifying claim: the earliest claim carrying a code in the 365 days up to and including the claim that establishes the diagnosis under [Section 5.1](#51-exposure-definition).
+The **diagnosis date** is the service date of the claim on which the rule in [Section 5.1](#51-exposure-definition) is first met: the inpatient claim, or the second of the two other claims. It is the date used for eligibility, matching and follow-up ([Section 5.3](#53-time-zero)).
+
+The **earliest coded date** is also recorded: the service date of the earliest claim carrying a code from 365 days before the diagnosis date through the diagnosis date, both days included. It describes spending before confirmation and is never used for eligibility or time zero. Using it as time zero would classify a person as a case on a date when it was not yet known that they would meet the rule. A case could then not die or lose coverage before the confirming claim, while a control could, which creates immortal time.
+
+Diagnostic workup between the two dates falls in the months before time zero. If the primary estimate subtracts a pre-period difference (D9), that workup is partly removed from the excess cost. The interval between the two dates, and cases' payments in it, are therefore reported descriptively.
 
 ### 5.3 Time zero
 
@@ -211,7 +217,7 @@ Analyses are run in R. Code is public at https://github.com/VagishHemmige/Crypto
 1. **Sequential target-trial emulation** ([Appendix A](#appendix-a-target-trial-protocol)). Monthly trials of everyone eligible, with the newly diagnosed as the exposed group. The comparison group is weighted by propensity odds (ATT weights), trials are pooled, and robust standard errors are clustered on patient. Weights are truncated at the 1st and 99th percentiles, with untruncated results also reported.
 2. **Alternative death handling:** the option in D8 not chosen as primary.
 3. **Alternative outcome models:** Gaussian identity-link and log-cost models, to show sensitivity to distributional assumptions.
-4. **Inpatient-only exposure definition:** a diagnosis requires an inpatient claim carrying a code, as in the USRDS cohort study of cryptococcosis in kidney transplant recipients [@fiorica2025mortality], and is dated to the first day of service on that claim. The share of primary-definition cases with no inpatient claim, and their costs, are reported to show how much the choice matters.
+4. **Inpatient-only exposure definition**, as in the USRDS cohort study of cryptococcosis in kidney transplant recipients [@fiorica2025mortality]. A diagnosis requires an inpatient claim carrying a code, and the diagnosis date is that claim's first day of service. The analysis is rerun from that date: eligibility, coverage and covariates are reassessed, risk sets are rebuilt, controls are matched again, and excess payments over months 0–11 are estimated as in the primary analysis. Separately, primary-definition cases with no inpatient claim carrying a code from their diagnosis date through month 11 are described, with their observed payments and their excess payments relative to their matched controls. Both are counted only in months under observation, as in the primary analysis.
 5. **Matching variations:** a 1:1 ratio; exact matching on CMV status; under Option B, a caliper of 0.1 standard deviations. The matching method not chosen under D10 may also be run as a sensitivity analysis.
 6. **Restriction to first transplant** recipients.
 7. **Pre-2015 and 2015-or-later** diagnoses, to check stability across the ICD-9-CM to ICD-10-CM transition (October 2015).
@@ -225,6 +231,7 @@ Analyses are run in R. Code is public at https://github.com/VagishHemmige/Crypto
 ## 11. Limitations to address in reporting
 
 - Claims-based diagnoses carry misclassification of both exposure and covariates.
+- Time zero is the date the claims rule is met, which can follow the start of illness. Workup before it is counted in the pre-index months and reported separately ([Section 5.2](#52-diagnosis-date)).
 - Costs are Medicare payments only; patient cost-sharing, other payers, and Part D are excluded unless Part D is added.
 - Restricting to Medicare fee-for-service primary coverage limits generalizability to recipients with other primary payers or Medicare Advantage.
 - Confounding by unmeasured immunosuppression intensity may remain despite the covariates in Section 6.2.
