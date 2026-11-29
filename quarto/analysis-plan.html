@@ -102,7 +102,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-9c6fd4a99ff4209dd1149a1765198857.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-c44c39e11c4123896a8303b749ca8bc1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/issue-comments-0.3.0/issue-comments.js"></script>
 <link href="../site_libs/quarto-contrib/issue-comments-0.3.0/issue-comments.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
@@ -604,11 +604,16 @@ gives this page GitHub-style IDs and those links work on both.
 <section id="51-exposure-definition" class="level3">
 <h3 class="anchored" data-anchor-id="51-exposure-definition">5.1 Exposure definition</h3>
 <p>Incident cryptococcosis, identified from ICD-9-CM and ICD-10-CM diagnosis codes on Medicare institutional or physician/supplier claims. The full code list is published as a supplementary table.</p>
-<p><strong>Decision D3:</strong> the claim algorithm, meaning the claim types and diagnosis positions accepted and the number of claims required (for example, one inpatient claim, or two outpatient claims within a set window). The choice will cite any available validation literature for fungal infection codes in claims.</p>
+<p><strong>Claim algorithm (Decision D3, settled 27 November 2026).</strong> A diagnosis is established by either:</p>
+<ul>
+<li>one inpatient claim carrying a code; or</li>
+<li>two claims of any other type carrying a code, on different service dates no more than 365 days apart.</li>
+</ul>
+<p>Records on the same service date count once, so a single visit that lists the code in several line items or diagnosis positions does not meet the rule. A code in any diagnosis position counts. The rule follows studies of infections after kidney transplant in USRDS claims<span class="citation" data-cites="naik2016infections"><sup><a href="#ref-naik2016infections" role="doc-biblioref">6</a></sup></span>. Administrative codes for invasive fungal infection misclassify some cases<span class="citation" data-cites="chang2008aspergillosis"><sup><a href="#ref-chang2008aspergillosis" role="doc-biblioref">7</a></sup></span>, so an inpatient-only definition is a sensitivity analysis (<a href="#9-sensitivity-analyses">Section 9</a>).</p>
 </section>
 <section id="52-diagnosis-date" class="level3">
 <h3 class="anchored" data-anchor-id="52-diagnosis-date">5.2 Diagnosis date</h3>
-<p>The service date of the first qualifying claim.</p>
+<p>The service date of the first qualifying claim: the earliest claim carrying a code in the 365 days up to and including the claim that establishes the diagnosis under <a href="#51-exposure-definition">Section 5.1</a>.</p>
 </section>
 <section id="53-time-zero" class="level3">
 <h3 class="anchored" data-anchor-id="53-time-zero">5.3 Time zero</h3>
@@ -633,7 +638,7 @@ gives this page GitHub-style IDs and those links work on both.
 <li><strong>Exact matching</strong> on current graft status (functioning, or failed and on dialysis).</li>
 <li><strong>Ratio:</strong> up to 2 controls per case.</li>
 <li><strong>Order:</strong> cases are matched in a random order fixed by a recorded seed. Ties among controls are broken at random using the same seed.</li>
-<li><strong>Pre-period cost:</strong> months −3 to −1 are <strong>not</strong> used for matching. They are kept to check balance on pre-diagnosis cost<span class="citation" data-cites="daw2018matching daw2018rock"><sup><a href="#ref-daw2018matching" role="doc-biblioref">6</a>,<a href="#ref-daw2018rock" role="doc-biblioref">7</a></sup></span>.</li>
+<li><strong>Pre-period cost:</strong> months −3 to −1 are <strong>not</strong> used for matching. They are kept to check balance on pre-diagnosis cost<span class="citation" data-cites="daw2018matching daw2018rock"><sup><a href="#ref-daw2018matching" role="doc-biblioref">8</a>,<a href="#ref-daw2018rock" role="doc-biblioref">9</a></sup></span>.</li>
 </ul>
 </section>
 <section id="62-covariates" class="level3">
@@ -704,9 +709,9 @@ gives this page GitHub-style IDs and those links work on both.
 <section id="64-option-b-time-varying-propensity-score-matching" class="level3">
 <h3 class="anchored" data-anchor-id="64-option-b-time-varying-propensity-score-matching">6.4 Option B: time-varying propensity score matching</h3>
 <ul>
-<li>A time-varying propensity score for cryptococcosis diagnosis is estimated on the person-time of the eligible cohort, with a discrete-time logistic model on person-months, which approximates a Cox model with time-varying covariates when the monthly risk is low. Each person-interval’s linear predictor is its score at that time; matching within risk sets on such a score follows Lu, who used a Cox model<span class="citation" data-cites="lu2005propensity"><sup><a href="#ref-lu2005propensity" role="doc-biblioref">8</a></sup></span>.</li>
+<li>A time-varying propensity score for cryptococcosis diagnosis is estimated on the person-time of the eligible cohort, with a discrete-time logistic model on person-months, which approximates a Cox model with time-varying covariates when the monthly risk is low. Each person-interval’s linear predictor is its score at that time; matching within risk sets on such a score follows Lu, who used a Cox model<span class="citation" data-cites="lu2005propensity"><sup><a href="#ref-lu2005propensity" role="doc-biblioref">10</a></sup></span>.</li>
 <li>All covariates in Section 6.2 enter the score.</li>
-<li>Controls are chosen by nearest neighbour on the logit of the score, within a caliper of 0.2 standard deviations of the logit, the width Austin recommended for a score estimated at baseline<span class="citation" data-cites="austin2011caliper"><sup><a href="#ref-austin2011caliper" role="doc-biblioref">9</a></sup></span>.</li>
+<li>Controls are chosen by nearest neighbour on the logit of the score, within a caliper of 0.2 standard deviations of the logit, the width Austin recommended for a score estimated at baseline<span class="citation" data-cites="austin2011caliper"><sup><a href="#ref-austin2011caliper" role="doc-biblioref">11</a></sup></span>.</li>
 <li><strong>Decision D6:</strong> whether to keep the hard calipers on age and calendar time from Option A on top of the score.</li>
 </ul>
 <p><strong>Strength:</strong> balances many covariates at once, and the same score model serves the target-trial sensitivity analysis. <strong>Weakness:</strong> depends on a correctly specified score model and is harder to explain.</p>
@@ -793,7 +798,7 @@ gives this page GitHub-style IDs and those links work on both.
 <h3 class="anchored" data-anchor-id="86-missing-data">8.6 Missing data</h3>
 <ul>
 <li>Cost outcomes are observed only during covered months, by design (<a href="#73-person-month-structure">Section 7.3</a>).</li>
-<li>For covariates with missing registry values, missingness is described. If it exceeds 5% for any covariate in the score (a threshold chosen for this study), multiple imputation by chained equations<span class="citation" data-cites="white2011mice"><sup><a href="#ref-white2011mice" role="doc-biblioref">10</a></sup></span> is used, with the score estimated within each imputation.</li>
+<li>For covariates with missing registry values, missingness is described. If it exceeds 5% for any covariate in the score (a threshold chosen for this study), multiple imputation by chained equations<span class="citation" data-cites="white2011mice"><sup><a href="#ref-white2011mice" role="doc-biblioref">12</a></sup></span> is used, with the score estimated within each imputation.</li>
 </ul>
 </section>
 <section id="87-software" class="level3">
@@ -807,7 +812,7 @@ gives this page GitHub-style IDs and those links work on both.
 <li><strong>Sequential target-trial emulation</strong> (<a href="#appendix-a-target-trial-protocol">Appendix A</a>). Monthly trials of everyone eligible, with the newly diagnosed as the exposed group. The comparison group is weighted by propensity odds (ATT weights), trials are pooled, and robust standard errors are clustered on patient. Weights are truncated at the 1st and 99th percentiles, with untruncated results also reported.</li>
 <li><strong>Alternative death handling:</strong> the option in D8 not chosen as primary.</li>
 <li><strong>Alternative outcome models:</strong> Gaussian identity-link and log-cost models, to show sensitivity to distributional assumptions.</li>
-<li><strong>Alternative exposure algorithm:</strong> a stricter claims definition than D3 (for example, requiring an inpatient claim), to address misclassification.</li>
+<li><strong>Inpatient-only exposure definition:</strong> a diagnosis requires an inpatient claim carrying a code, as in the USRDS cohort study of cryptococcosis in kidney transplant recipients<span class="citation" data-cites="fiorica2025mortality"><sup><a href="#ref-fiorica2025mortality" role="doc-biblioref">13</a></sup></span>, and is dated to the first day of service on that claim. The share of primary-definition cases with no inpatient claim, and their costs, are reported to show how much the choice matters.</li>
 <li><strong>Matching variations:</strong> a 1:1 ratio; exact matching on CMV status; under Option B, a caliper of 0.1 standard deviations. The matching method not chosen under D10 may also be run as a sensitivity analysis.</li>
 <li><strong>Restriction to first transplant</strong> recipients.</li>
 <li><strong>Pre-2015 and 2015-or-later</strong> diagnoses, to check stability across the ICD-9-CM to ICD-10-CM transition (October 2015).</li>
@@ -977,47 +982,43 @@ gives this page GitHub-style IDs and those links work on both.
 <td>4.3</td>
 </tr>
 <tr class="odd">
-<td>D3</td>
-<td>Claim algorithm for cryptococcosis: claim types, diagnosis positions, number of claims</td>
-<td>5.1</td>
-</tr>
-<tr class="even">
 <td>D4</td>
 <td>Controls in more than one risk set, or at most once</td>
 <td>5.4</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>D5</td>
 <td>Rejection-treatment lookback window; comorbidity index</td>
 <td>6.2</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>D6</td>
 <td>Under Option B, hard calipers on age and calendar time in addition to the score</td>
 <td>6.4</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>D7</td>
 <td>Price index for inflation adjustment</td>
 <td>7.2</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>D8</td>
 <td>Death: end of cost accrual, or zero cost after death</td>
 <td>7.4</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>D9</td>
 <td>Primary estimate as matched difference, or difference-in-differences</td>
 <td>8.4</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>D10</td>
 <td>Matching method: direct covariate matching (Option A) or time-varying propensity score (Option B)</td>
 <td>2, 6</td>
 </tr>
 </tbody>
 </table>
+<p>Settled: D3, the claim algorithm (27 November 2026; <a href="#51-exposure-definition">Section 5.1</a>).</p>
 </section>
 <section id="appendix-a-target-trial-protocol" class="level2">
 <h2 class="anchored" data-anchor-id="appendix-a-target-trial-protocol">Appendix A: Target-trial protocol</h2>
@@ -1105,20 +1106,29 @@ gives this page GitHub-style IDs and those links work on both.
 <div id="ref-usrds2025guide" class="csl-entry" role="listitem">
 <div class="csl-left-margin">5. </div><div class="csl-right-inline">United States Renal Data System. <em>2025 Researcher’s Guide to the <span>USRDS</span> Database</em>. <span>National Institutes of Health, National Institute of Diabetes and Digestive and Kidney Diseases</span>; 2025. <a href="https://www.niddk.nih.gov/-/media/Files/USRDS/For-Researchers/2025/USRDS_Researcher_Guide_2025.pdf">https://www.niddk.nih.gov/-/media/Files/USRDS/For-Researchers/2025/USRDS_Researcher_Guide_2025.pdf</a></div>
 </div>
+<div id="ref-naik2016infections" class="csl-entry" role="listitem">
+<div class="csl-left-margin">6. </div><div class="csl-right-inline"><span class="nocase">Naik AS, Dharnidharka VR, Schnitzler MA, et al.</span> Clinical and economic consequences of first-year urinary tract infections, sepsis, and pneumonia in contemporary kidney transplantation practice. <em>Transpl Int</em>. 2016;29(2):241-252. doi:<a href="https://doi.org/10.1111/tri.12711">10.1111/tri.12711</a></div>
+</div>
+<div id="ref-chang2008aspergillosis" class="csl-entry" role="listitem">
+<div class="csl-left-margin">7. </div><div class="csl-right-inline"><span class="nocase">Chang DC, Burwell LA, Lyon GM, et al.</span> Comparison of the use of administrative data and an active system for surveillance of invasive aspergillosis. <em>Infect Control Hosp Epidemiol</em>. 2008;29(1):25-30. doi:<a href="https://doi.org/10.1086/524324">10.1086/524324</a></div>
+</div>
 <div id="ref-daw2018matching" class="csl-entry" role="listitem">
-<div class="csl-left-margin">6. </div><div class="csl-right-inline">Daw JR, Hatfield LA. Matching and regression to the mean in difference-in-differences analysis. <em>Health Serv Res</em>. 2018;53(6):4138-4156. doi:<a href="https://doi.org/10.1111/1475-6773.12993">10.1111/1475-6773.12993</a></div>
+<div class="csl-left-margin">8. </div><div class="csl-right-inline">Daw JR, Hatfield LA. Matching and regression to the mean in difference-in-differences analysis. <em>Health Serv Res</em>. 2018;53(6):4138-4156. doi:<a href="https://doi.org/10.1111/1475-6773.12993">10.1111/1475-6773.12993</a></div>
 </div>
 <div id="ref-daw2018rock" class="csl-entry" role="listitem">
-<div class="csl-left-margin">7. </div><div class="csl-right-inline">Daw JR, Hatfield LA. Matching in difference-in-differences: Between a rock and a hard place. <em>Health Serv Res</em>. 2018;53(6):4111-4117. doi:<a href="https://doi.org/10.1111/1475-6773.13017">10.1111/1475-6773.13017</a></div>
+<div class="csl-left-margin">9. </div><div class="csl-right-inline">Daw JR, Hatfield LA. Matching in difference-in-differences: Between a rock and a hard place. <em>Health Serv Res</em>. 2018;53(6):4111-4117. doi:<a href="https://doi.org/10.1111/1475-6773.13017">10.1111/1475-6773.13017</a></div>
 </div>
 <div id="ref-lu2005propensity" class="csl-entry" role="listitem">
-<div class="csl-left-margin">8. </div><div class="csl-right-inline">Lu B. Propensity score matching with time-dependent covariates. <em>Biometrics</em>. 2005;61(3):721-728. doi:<a href="https://doi.org/10.1111/j.1541-0420.2005.00356.x">10.1111/j.1541-0420.2005.00356.x</a></div>
+<div class="csl-left-margin">10. </div><div class="csl-right-inline">Lu B. Propensity score matching with time-dependent covariates. <em>Biometrics</em>. 2005;61(3):721-728. doi:<a href="https://doi.org/10.1111/j.1541-0420.2005.00356.x">10.1111/j.1541-0420.2005.00356.x</a></div>
 </div>
 <div id="ref-austin2011caliper" class="csl-entry" role="listitem">
-<div class="csl-left-margin">9. </div><div class="csl-right-inline">Austin PC. Optimal caliper widths for propensity-score matching when estimating differences in means and differences in proportions in observational studies. <em>Pharm Stat</em>. 2011;10(2):150-161. doi:<a href="https://doi.org/10.1002/pst.433">10.1002/pst.433</a></div>
+<div class="csl-left-margin">11. </div><div class="csl-right-inline">Austin PC. Optimal caliper widths for propensity-score matching when estimating differences in means and differences in proportions in observational studies. <em>Pharm Stat</em>. 2011;10(2):150-161. doi:<a href="https://doi.org/10.1002/pst.433">10.1002/pst.433</a></div>
 </div>
 <div id="ref-white2011mice" class="csl-entry" role="listitem">
-<div class="csl-left-margin">10. </div><div class="csl-right-inline">White IR, Royston P, Wood AM. Multiple imputation using chained equations: Issues and guidance for practice. <em>Stat Med</em>. 2011;30(4):377-399. doi:<a href="https://doi.org/10.1002/sim.4067">10.1002/sim.4067</a></div>
+<div class="csl-left-margin">12. </div><div class="csl-right-inline">White IR, Royston P, Wood AM. Multiple imputation using chained equations: Issues and guidance for practice. <em>Stat Med</em>. 2011;30(4):377-399. doi:<a href="https://doi.org/10.1002/sim.4067">10.1002/sim.4067</a></div>
+</div>
+<div id="ref-fiorica2025mortality" class="csl-entry" role="listitem">
+<div class="csl-left-margin">13. </div><div class="csl-right-inline">Fiorica G, Cervera-Hernandez ME, Pirofski LA, Hemmige VS, Yoon H. High mortality and associated risk factors in kidney transplant recipients with cryptococcosis—a nationwide cohort study over a decade using <span>USRDS</span> data. <em>Open Forum Infect Dis</em>. 2025;12(5):ofaf263. doi:<a href="https://doi.org/10.1093/ofid/ofaf263">10.1093/ofid/ofaf263</a></div>
 </div>
 </div></section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
