@@ -28,7 +28,7 @@ Cryptococcosis is uncommon after kidney transplant [@george2017epidemiology; @pa
 
 [Open the figure at full size](quarto/assets/integrated-cost-timeline.svg).
 
-For cases, time zero is the first qualifying diagnosis claim; controls are aligned at the same time since their most recent transplant, so their calendar dates may differ. The figure explains the intended windows, not the completeness of observation: coverage loss, death, and partial months require the handling specified in the [analysis plan](quarto/analysis-plan.qmd). Earlier costs may also inform planned matching covariates; they are outside the monthly outcome panel shown here.
+For cases, time zero is the diagnosis date, when the claims rule for cryptococcosis is first met; controls are aligned at the same time since their most recent transplant, so their calendar dates may differ. The figure explains the intended windows, not the completeness of observation: coverage loss, death, and partial months require the handling specified in the [analysis plan](quarto/analysis-plan.qmd). Earlier costs may also inform planned matching covariates; they are outside the monthly outcome panel shown here.
 
 ## Methods
 
