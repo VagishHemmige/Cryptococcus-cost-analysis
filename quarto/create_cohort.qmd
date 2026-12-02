@@ -69,9 +69,9 @@ This portion makes use of the `get_IN_ICD()` and `get_PS_ICD()` functions from t
 The `establish_dx_date()` function from the {usRds} package uses the results of this analysis to ascertain the date when each condition meets the criteria for a diagnosis. It counts a diagnosis as established on the first of:
 
 - **one inpatient claim** carrying a code from the condition's list; or
-- **a second record of any other kind** carrying one: hospital outpatient, physician/supplier, skilled nursing, home health or other institutional claims.
+- **a second claim of any other kind** carrying one, on a later service date: hospital outpatient, physician/supplier, skilled nursing, home health or other institutional claims.
 
-Records are counted one at a time rather than grouped into visits, and the diagnosis date is the first day of service on the record that establishes the diagnosis. The rule, and the decision still open on it, are set out under [How a case is found in claims](study_cases_controls.qmd#how-a-case-is-found-in-claims).
+With {usRds} versions from 29 November 2026 onward, records on the same service date count once; earlier versions counted each record. The diagnosis date is the first day of service on the claim that meets the rule. The code does not yet limit the gap between the two claims. The rule settled for cryptococcosis, and how the code differs from it, are set out under [How a case is found in claims](study_cases_controls.qmd#how-a-case-is-found-in-claims).
 
 In parallel, Medicare coverage history is retrieved for all transplant recipients from the `payhist` file, which is part of the Core dataset.  These data will be used to confirm continuous enrollment during the analytic period. We verify the absence of gaps indicating missing data, noting that every subsequent period in the dataset for a patient starts the day after the previous period ends and thereby supporting valid longitudinal assessment of diagnoses and downstream cost analyses. 
 

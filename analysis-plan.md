@@ -66,7 +66,7 @@ Incident cryptococcosis, identified from ICD-9-CM and ICD-10-CM diagnosis codes 
 - one inpatient claim carrying a code; or
 - two claims of any other type carrying a code, with service dates 1 to 365 days apart inclusive.
 
-A claim's service date is its first day of service, including for claims that span several days. Records on the same service date count once, so a single visit that lists the code in several line items or diagnosis positions does not meet the rule. When an inpatient claim and other records carrying a code share a service date, the inpatient claim establishes the diagnosis on that date. A code in any diagnosis position counts.
+A claim's service date is its first day of service, including for claims that span several days. Records on the same service date count once, so a single visit that lists the code in several line items or diagnosis positions does not meet the rule. When an inpatient claim and other records carrying a code share a service date, the inpatient claim establishes the diagnosis on that date. A code in any diagnosis position counts. Inpatient claims are those of claim type (`HCFASAF`) `I`, or `M` for a REBUS inpatient stay in files before 2002. A claim with no recorded claim type counts as a non-inpatient claim, and a claim with no service date is not used.
 
 The rule adapts one used for urinary tract infection, pneumonia and sepsis in the first year after kidney transplant: one inpatient claim, or two outpatient claims on separate dates [@naik2016infections]. The 365-day limit, its use over the whole study period and the inclusion of every non-inpatient claim type are this study's choices. ICD-9-CM codes for invasive aspergillosis identify cases imperfectly [@chang2008aspergillosis], and cryptococcosis codes may do the same, so an inpatient-only definition is a sensitivity analysis ([Section 9](#9-sensitivity-analyses)).
 
@@ -76,7 +76,12 @@ The **diagnosis date** is the service date of the claim on which the rule in [Se
 
 The **earliest coded date** is also recorded: the service date of the earliest claim carrying a code from 365 days before the diagnosis date through the diagnosis date, both days included. It describes spending before confirmation and is never used for eligibility or time zero. Using it as time zero would classify a person as a case on a date when it was not yet known that they would meet the rule. A case could then not die or lose coverage before the confirming claim, while a control could, which creates immortal time.
 
-Diagnostic workup between the two dates falls in the months before time zero. If the primary estimate subtracts a pre-period difference (D9), that workup is partly removed from the excess cost. The interval between the two dates, and cases' payments in it, are therefore reported descriptively.
+Diagnostic workup before the diagnosis date falls before time zero, so it is outside the months 0–11 excess cost whatever is chosen under D9. It can still affect the estimate in two ways:
+
+- Workup in months −3 to −1 raises cases' payments in the pre-period. If the primary estimate subtracts the pre-period difference (D9), this lowers the estimated excess cost.
+- Workup earlier than day −90 falls in months −12 to −4, which enter matching as prior cost ([Section 6.2](#62-covariates)), so cases may be matched to controls with higher prior cost.
+
+For description, the interval from the earliest coded date through the day before the diagnosis date is reported for cases, with all Medicare payments in it. The interval is empty when the two dates coincide, so the diagnosis date stays in month 0. These payments are not limited to diagnostic services.
 
 ### 5.3 Time zero
 
@@ -184,7 +189,7 @@ Graft failure after time zero does not end follow-up; it is an outcome pathway, 
 
 - Standardized mean differences at time zero for every covariate in [Section 6.2](#62-covariates), and for cost in months −3, −2 and −1.
 - An absolute standardized mean difference below 0.1 is considered adequate balance.
-- Balance on months −3 to −1, which were not matched on, is reported as a check on residual confounding.
+- Balance on months −3 to −1, which were not matched on, is reported as a check on residual confounding. Higher case payments in these months may also reflect workup before the diagnosis date ([Section 5.2](#52-diagnosis-date)), not only confounding.
 
 ### 8.3 Estimand
 
@@ -217,7 +222,11 @@ Analyses are run in R. Code is public at https://github.com/VagishHemmige/Crypto
 1. **Sequential target-trial emulation** ([Appendix A](#appendix-a-target-trial-protocol)). Monthly trials of everyone eligible, with the newly diagnosed as the exposed group. The comparison group is weighted by propensity odds (ATT weights), trials are pooled, and robust standard errors are clustered on patient. Weights are truncated at the 1st and 99th percentiles, with untruncated results also reported.
 2. **Alternative death handling:** the option in D8 not chosen as primary.
 3. **Alternative outcome models:** Gaussian identity-link and log-cost models, to show sensitivity to distributional assumptions.
-4. **Inpatient-only exposure definition**, as in the USRDS cohort study of cryptococcosis in kidney transplant recipients [@fiorica2025mortality]. A diagnosis requires an inpatient claim carrying a code, and the diagnosis date is that claim's first day of service. The analysis is rerun from that date: eligibility, coverage and covariates are reassessed, risk sets are rebuilt, controls are matched again, and excess payments over months 0–11 are estimated as in the primary analysis. Separately, primary-definition cases with no inpatient claim carrying a code from their diagnosis date through month 11 are described, with their observed payments and their excess payments relative to their matched controls. Both are counted only in months under observation, as in the primary analysis.
+4. **Inpatient-only exposure definition**, as in the USRDS cohort study of cryptococcosis in kidney transplant recipients [@fiorica2025mortality].
+   - A diagnosis requires an inpatient claim carrying a code, and the diagnosis date is the first day of service on the **first** such claim.
+   - Prior disease (eligibility criterion 3, [Section 4.2](#42-eligibility-at-time-zero-cases-and-controls-alike)) uses the inpatient-only definition after transplant, so a person with only non-inpatient claims stays eligible, as a case or a control, until a coded admission. Before the first transplant, the primary definition still applies.
+   - The analysis is rerun from that date: eligibility, coverage and covariates are reassessed, risk sets are rebuilt, controls are matched again, and excess payments over months 0–11 are estimated with the same person-month panel, treatment of death (D8) and model as the primary analysis.
+   - Primary-definition cases are also classified, with their number and share of all primary-definition cases ([Section 10](#10-disclosure-control)): an inpatient claim on the diagnosis date; a later coded admission within months 0–11; or no coded admission observed before follow-up ended, separating those followed through month 11 from those whose follow-up ended earlier. For each group, observed payments and excess payments relative to the original matched controls are reported, using the primary analysis's panel, D8 treatment and model. These groups are defined by events after time zero, so their comparisons are descriptive, not causal subgroup effects.
 5. **Matching variations:** a 1:1 ratio; exact matching on CMV status; under Option B, a caliper of 0.1 standard deviations. The matching method not chosen under D10 may also be run as a sensitivity analysis.
 6. **Restriction to first transplant** recipients.
 7. **Pre-2015 and 2015-or-later** diagnoses, to check stability across the ICD-9-CM to ICD-10-CM transition (October 2015).
@@ -231,7 +240,7 @@ Analyses are run in R. Code is public at https://github.com/VagishHemmige/Crypto
 ## 11. Limitations to address in reporting
 
 - Claims-based diagnoses carry misclassification of both exposure and covariates.
-- Time zero is the date the claims rule is met, which can follow the start of illness. Workup before it is counted in the pre-index months and reported separately ([Section 5.2](#52-diagnosis-date)).
+- Time zero is the date the claims rule is met, which can follow the start of illness. Payments between the earliest coded date and time zero are reported separately; workup before any coded claim cannot be identified ([Section 5.2](#52-diagnosis-date)).
 - Costs are Medicare payments only; patient cost-sharing, other payers, and Part D are excluded unless Part D is added.
 - Restricting to Medicare fee-for-service primary coverage limits generalizability to recipients with other primary payers or Medicare Advantage.
 - Confounding by unmeasured immunosuppression intensity may remain despite the covariates in Section 6.2.
@@ -276,7 +285,7 @@ Analyses are run in R. Code is public at https://github.com/VagishHemmige/Crypto
 | D9 | Primary estimate as matched difference, or difference-in-differences | 8.4 |
 | D10 | Matching method: direct covariate matching (Option A) or time-varying propensity score (Option B) | 2, 6 |
 
-Settled: D3, the claim algorithm (27 November 2026; [Section 5.1](#51-exposure-definition)).
+Settled: D3, the claim algorithm and diagnosis date (27 November 2026; [Section 5.1](#51-exposure-definition), [Section 5.2](#52-diagnosis-date)).
 
 ## Appendix A: Target-trial protocol
 
