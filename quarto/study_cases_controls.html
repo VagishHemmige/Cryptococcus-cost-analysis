@@ -125,17 +125,6 @@ div.callout-Rcode.callout-style-default .callout-icon::before, div.callout-Rcode
   content: '💻';
   background-image: none;
 }
-div.callout-Pending.callout {
-  border-left-color: #f0c400;
-}
-div.callout-Pending.callout-style-default > .callout-header {
-  background-color: rgba(240, 196, 0, 0.13);
-}
-div.callout-Pending .callout-toggle::before {  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="rgb(33, 37, 41)" class="bi bi-chevron-down" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/></svg>');}
-div.callout-Pending.callout-style-default .callout-icon::before, div.callout-Pending.callout-titled .callout-icon::before {
-  content: '⏳';
-  background-image: none;
-}
 div.callout-Results.callout {
   border-left-color: #198754;
 }
@@ -145,6 +134,17 @@ div.callout-Results.callout-style-default > .callout-header {
 div.callout-Results .callout-toggle::before {  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="rgb(33, 37, 41)" class="bi bi-chevron-down" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/></svg>');}
 div.callout-Results.callout-style-default .callout-icon::before, div.callout-Results.callout-titled .callout-icon::before {
   content: '📊';
+  background-image: none;
+}
+div.callout-Pending.callout {
+  border-left-color: #f0c400;
+}
+div.callout-Pending.callout-style-default > .callout-header {
+  background-color: rgba(240, 196, 0, 0.13);
+}
+div.callout-Pending .callout-toggle::before {  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="rgb(33, 37, 41)" class="bi bi-chevron-down" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/></svg>');}
+div.callout-Pending.callout-style-default .callout-icon::before, div.callout-Pending.callout-titled .callout-icon::before {
+  content: '⏳';
   background-image: none;
 }
 </style>
@@ -495,19 +495,19 @@ div.callout-Results.callout-style-default .callout-icon::before, div.callout-Res
 <section id="how-a-case-is-found-in-claims" class="level3">
 <h3 class="anchored" data-anchor-id="how-a-case-is-found-in-claims">How a case is found in claims</h3>
 <p>Cryptococcosis is identified from diagnosis codes on Medicare claims: ICD-9-CM codes for services before 1 October 2015 and ICD-10-CM codes from that date on. The code list is shown on the <a href="../quarto/setup.html">Setup page</a>.</p>
-<p>The current rule counts a diagnosis as established on the first of:</p>
+<p>A diagnosis is established on the first of:</p>
 <ul>
 <li><strong>one inpatient claim</strong> carrying a cryptococcosis code; or</li>
-<li><strong>a second record of any other kind</strong> carrying a code: hospital outpatient, physician/supplier, skilled nursing, home health or other institutional claims.</li>
+<li><strong>two claims of any other kind</strong> carrying a code, on service dates 1 to 365 days apart: hospital outpatient, physician/supplier, skilled nursing, home health or other institutional claims.</li>
 </ul>
-<p>A code in any diagnosis position counts. There is no time limit between the two records, and two on the same day count as two. Records are counted one at a time rather than grouped into visits, so a single outpatient visit that lists the code more than once may be enough. The diagnosis date is the first day of service on the record that establishes the diagnosis.</p>
-<p><strong>Specified in:</strong> <a href="../quarto/analysis-plan.html#51-exposure-definition">§5.1 Exposure definition</a>, <a href="../quarto/analysis-plan.html#52-diagnosis-date">§5.2 Diagnosis date</a>. The plan counts a diagnosis as established by one inpatient claim, or by two other claims on different service dates no more than 365 days apart, with records on the same date counted once. The diagnosis date is the earliest coded claim in the 365 days up to the claim that establishes it.</p>
-<p><strong>Current code:</strong> the rule described above, which counts same-day records separately, sets no time limit and dates the diagnosis to the claim that establishes it. The code will follow the plan once {usRds} can count claims by service date (<a href="https://github.com/VagishHemmige/usRds/issues/4">usRds #4</a>).</p>
+<p>A code in any diagnosis position counts. Records on the same service date count once, so a single visit that lists the code several times is not enough. The diagnosis date is the first day of service on the claim that meets the rule, and it is time zero for cases. The earliest claim carrying the code in the 365 days up to and including the diagnosis date is also recorded, to describe spending before confirmation, but it is never used as time zero.</p>
+<p><strong>Specified in:</strong> <a href="../quarto/analysis-plan.html#51-exposure-definition">§5.1 Exposure definition</a>, <a href="../quarto/analysis-plan.html#52-diagnosis-date">§5.2 Diagnosis date</a>.</p>
+<p><strong>Current code:</strong> the rule above, except that there is no limit on the gap between the two claims and the earliest coded date is not recorded (<a href="https://github.com/VagishHemmige/Cryptococcus-cost-analysis/issues/66">#66</a>). Counting by service date comes from {usRds} versions from 29 November 2026 onward (<a href="https://github.com/VagishHemmige/usRds/pull/130">usRds #130</a>); earlier versions counted same-day records separately. The same change applies to the comorbidity covariates defined with the same function.</p>
 </section>
 <section id="what-a-claims-based-definition-can-and-cannot-show" class="level3">
 <h3 class="anchored" data-anchor-id="what-a-claims-based-definition-can-and-cannot-show">What a claims-based definition can and cannot show</h3>
 <p>A claim shows that a clinician recorded the diagnosis for billing. It does not show that the infection was confirmed by culture, antigen testing or histopathology, and codes are sometimes recorded while a diagnosis is being ruled out. Some cases will therefore be misclassified (<a href="../quarto/methodological_background.html#finding-a-diagnosis-in-claims">Finding a diagnosis in claims</a>).</p>
-<p>The 365-day window of complete coverage before diagnosis means that, had the rule been met earlier in that year, it would have been seen. An earlier single record carrying the code can still fall inside the window: when the diagnosis is established by a second record, the first always comes before it. Complete coverage makes it more likely the diagnosis is new, but it does not prove the infection began then. A person with a diagnosis before their first transplant is excluded.</p>
+<p>The 365-day window of complete coverage is counted back from the diagnosis date, the date the rule is met. Had claims observed during that year met the rule earlier, it would have been seen. The first claim of a pair can still fall before coverage began, where it cannot be seen. An earlier single record carrying the code can still fall inside the window: when the diagnosis is established by a second record, the first always comes before it. Complete coverage makes it more likely the diagnosis is new, but it does not prove the infection began then. A person with a diagnosis before their first transplant is excluded.</p>
 <p>Two planned sensitivity analyses address this: an inpatient-only definition, and separate analyses of diagnoses before and after the October 2015 change from ICD-9-CM to ICD-10-CM (<a href="../quarto/analysis-plan.html#9-sensitivity-analyses">§9</a>).</p>
 </section>
 <section id="time-zero" class="level3">
@@ -1054,22 +1054,22 @@ div.callout-Results.callout-style-default .callout-icon::before, div.callout-Res
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>Cryptococcosis is identified from diagnosis codes on Medicare claims: ICD-9-CM codes for services before 1 October 2015 and ICD-10-CM codes from that date on. The code list is shown on the <span class="co">[</span><span class="ot">Setup page</span><span class="co">](setup.qmd)</span>.</span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>The current rule counts a diagnosis as established on the first of:</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>A diagnosis is established on the first of:</span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**one inpatient claim** carrying a cryptococcosis code; or</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**a second record of any other kind** carrying a code: hospital outpatient, physician/supplier, skilled nursing, home health or other institutional claims.</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**two claims of any other kind** carrying a code, on service dates 1 to 365 days apart: hospital outpatient, physician/supplier, skilled nursing, home health or other institutional claims.</span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>A code in any diagnosis position counts. There is no time limit between the two records, and two on the same day count as two. Records are counted one at a time rather than grouped into visits, so a single outpatient visit that lists the code more than once may be enough. The diagnosis date is the first day of service on the record that establishes the diagnosis.</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>A code in any diagnosis position counts. Records on the same service date count once, so a single visit that lists the code several times is not enough. The diagnosis date is the first day of service on the claim that meets the rule, and it is time zero for cases. The earliest claim carrying the code in the 365 days up to and including the diagnosis date is also recorded, to describe spending before confirmation, but it is never used as time zero.</span>
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>**Specified in:** <span class="co">[</span><span class="ot">§5.1 Exposure definition</span><span class="co">](analysis-plan.qmd#51-exposure-definition)</span>, <span class="co">[</span><span class="ot">§5.2 Diagnosis date</span><span class="co">](analysis-plan.qmd#52-diagnosis-date)</span>. The plan counts a diagnosis as established by one inpatient claim, or by two other claims on different service dates no more than 365 days apart, with records on the same date counted once. The diagnosis date is the earliest coded claim in the 365 days up to the claim that establishes it.</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>**Specified in:** <span class="co">[</span><span class="ot">§5.1 Exposure definition</span><span class="co">](analysis-plan.qmd#51-exposure-definition)</span>, <span class="co">[</span><span class="ot">§5.2 Diagnosis date</span><span class="co">](analysis-plan.qmd#52-diagnosis-date)</span>.</span>
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>**Current code:** the rule described above, which counts same-day records separately, sets no time limit and dates the diagnosis to the claim that establishes it. The code will follow the plan once {usRds} can count claims by service date (<span class="co">[</span><span class="ot">usRds #4</span><span class="co">](https://github.com/VagishHemmige/usRds/issues/4)</span>).</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>**Current code:** the rule above, except that there is no limit on the gap between the two claims and the earliest coded date is not recorded (<span class="co">[</span><span class="ot">#66</span><span class="co">](https://github.com/VagishHemmige/Cryptococcus-cost-analysis/issues/66)</span>). Counting by service date comes from {usRds} versions from 29 November 2026 onward (<span class="co">[</span><span class="ot">usRds #130</span><span class="co">](https://github.com/VagishHemmige/usRds/pull/130)</span>); earlier versions counted same-day records separately. The same change applies to the comorbidity covariates defined with the same function.</span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="fu">### What a claims-based definition can and cannot show</span></span>
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>A claim shows that a clinician recorded the diagnosis for billing. It does not show that the infection was confirmed by culture, antigen testing or histopathology, and codes are sometimes recorded while a diagnosis is being ruled out. Some cases will therefore be misclassified (<span class="co">[</span><span class="ot">Finding a diagnosis in claims</span><span class="co">](methodological_background.qmd#finding-a-diagnosis-in-claims)</span>).</span>
 <span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>The 365-day window of complete coverage before diagnosis means that, had the rule been met earlier in that year, it would have been seen. An earlier single record carrying the code can still fall inside the window: when the diagnosis is established by a second record, the first always comes before it. Complete coverage makes it more likely the diagnosis is new, but it does not prove the infection began then. A person with a diagnosis before their first transplant is excluded.</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>The 365-day window of complete coverage is counted back from the diagnosis date, the date the rule is met. Had claims observed during that year met the rule earlier, it would have been seen. The first claim of a pair can still fall before coverage began, where it cannot be seen. An earlier single record carrying the code can still fall inside the window: when the diagnosis is established by a second record, the first always comes before it. Complete coverage makes it more likely the diagnosis is new, but it does not prove the infection began then. A person with a diagnosis before their first transplant is excluded.</span>
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>Two planned sensitivity analyses address this: an inpatient-only definition, and separate analyses of diagnoses before and after the October 2015 change from ICD-9-CM to ICD-10-CM (<span class="co">[</span><span class="ot">§9</span><span class="co">](analysis-plan.qmd#9-sensitivity-analyses)</span>).</span>
 <span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>

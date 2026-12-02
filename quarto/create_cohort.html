@@ -133,6 +133,17 @@ div.csl-indent {
   }
 }</script>
 <style>
+div.callout-Pending.callout {
+  border-left-color: #f0c400;
+}
+div.callout-Pending.callout-style-default > .callout-header {
+  background-color: rgba(240, 196, 0, 0.13);
+}
+div.callout-Pending .callout-toggle::before {  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="rgb(33, 37, 41)" class="bi bi-chevron-down" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/></svg>');}
+div.callout-Pending.callout-style-default .callout-icon::before, div.callout-Pending.callout-titled .callout-icon::before {
+  content: '⏳';
+  background-image: none;
+}
 div.callout-Rcode.callout {
   border-left-color: #d63384;
 }
@@ -153,17 +164,6 @@ div.callout-Results.callout-style-default > .callout-header {
 div.callout-Results .callout-toggle::before {  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="rgb(33, 37, 41)" class="bi bi-chevron-down" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/></svg>');}
 div.callout-Results.callout-style-default .callout-icon::before, div.callout-Results.callout-titled .callout-icon::before {
   content: '📊';
-  background-image: none;
-}
-div.callout-Pending.callout {
-  border-left-color: #f0c400;
-}
-div.callout-Pending.callout-style-default > .callout-header {
-  background-color: rgba(240, 196, 0, 0.13);
-}
-div.callout-Pending .callout-toggle::before {  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="rgb(33, 37, 41)" class="bi bi-chevron-down" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/></svg>');}
-div.callout-Pending.callout-style-default .callout-icon::before, div.callout-Pending.callout-titled .callout-icon::before {
-  content: '⏳';
   background-image: none;
 }
 </style>
@@ -603,9 +603,9 @@ div.callout-Pending.callout-style-default .callout-icon::before, div.callout-Pen
 <p>The <code>establish_dx_date()</code> function from the {usRds} package uses the results of this analysis to ascertain the date when each condition meets the criteria for a diagnosis. It counts a diagnosis as established on the first of:</p>
 <ul>
 <li><strong>one inpatient claim</strong> carrying a code from the condition’s list; or</li>
-<li><strong>a second record of any other kind</strong> carrying one: hospital outpatient, physician/supplier, skilled nursing, home health or other institutional claims.</li>
+<li><strong>a second claim of any other kind</strong> carrying one, on a later service date: hospital outpatient, physician/supplier, skilled nursing, home health or other institutional claims.</li>
 </ul>
-<p>Records are counted one at a time rather than grouped into visits, and the diagnosis date is the first day of service on the record that establishes the diagnosis. The rule, and the decision still open on it, are set out under <a href="../quarto/study_cases_controls.html#how-a-case-is-found-in-claims">How a case is found in claims</a>.</p>
+<p>With {usRds} versions from 29 November 2026 onward, records on the same service date count once; earlier versions counted each record. The diagnosis date is the first day of service on the claim that meets the rule. The code does not yet limit the gap between the two claims. The rule settled for cryptococcosis, and how the code differs from it, are set out under <a href="../quarto/study_cases_controls.html#how-a-case-is-found-in-claims">How a case is found in claims</a>.</p>
 <p>In parallel, Medicare coverage history is retrieved for all transplant recipients from the <code>payhist</code> file, which is part of the Core dataset. These data will be used to confirm continuous enrollment during the analytic period. We verify the absence of gaps indicating missing data, noting that every subsequent period in the dataset for a patient starts the day after the previous period ends and thereby supporting valid longitudinal assessment of diagnoses and downstream cost analyses.</p>
 <p>Finally, we separate cryptococcus diagnosis dates from other comorbidities for a separate list, given the key nature of the date of cryptococcus diagnosis for subsequent analyses.</p>
 <div class="cell">
@@ -665,7 +665,7 @@ div.callout-Pending.callout-style-default .callout-icon::before, div.callout-Pen
 <h2 class="anchored" data-anchor-id="further-development-of-the-strobe-flowchart">Further development of the STROBE flowchart</h2>
 <p>Subsequently, key diagnosis dates, including the date of cryptococcosis diagnosis, are merged into the analytic patient dataset.</p>
 <p>This code block then extends the STROBE flowchart by integrating diagnosis timing, eligibility criteria, and coverage requirements to finalize the analytic cohorts. Patients are classified as cryptococcosis cases or potential controls based on the presence and timing of diagnosis, and sequential exclusion criteria are applied to ensure incident disease, adult status at diagnosis, and appropriate calendar-time eligibility.</p>
-<p>The <code>verify_medicare_primary()</code> function from the {usRds} package is used to confirm that patients with a cryptococcus diagnosis have Medicare primary coverage for at least 365 days prior to the cryptococcus diagnosis date, so that a diagnosis established earlier in that year would have been seen. This makes it more likely that the diagnosis is new, but does not prove it (<a href="../quarto/study_cases_controls.html#what-a-claims-based-definition-can-and-cannot-show">What a claims-based definition can and cannot show</a>).</p>
+<p>The <code>verify_medicare_primary()</code> function from the {usRds} package is used to confirm that patients with a cryptococcus diagnosis have Medicare primary coverage for at least 365 days prior to the cryptococcus diagnosis date, so that claims observed during that year would have shown the rule being met earlier. This makes it more likely that the diagnosis is new, but does not prove it (<a href="../quarto/study_cases_controls.html#what-a-claims-based-definition-can-and-cannot-show">What a claims-based definition can and cannot show</a>).</p>
 <p>These steps culminate in the final case and control cohorts, with all inclusion and exclusion decisions explicitly tracked and visualized in the updated STROBE flow diagram.</p>
 <div class="cell">
 <details class="code-fold">
@@ -1396,9 +1396,9 @@ div.callout-Pending.callout-style-default .callout-icon::before, div.callout-Pen
 <span id="cb6-75"><a href="#cb6-75" aria-hidden="true" tabindex="-1"></a>The <span class="in">`establish_dx_date()`</span> function from the {usRds} package uses the results of this analysis to ascertain the date when each condition meets the criteria for a diagnosis. It counts a diagnosis as established on the first of:</span>
 <span id="cb6-76"><a href="#cb6-76" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-77"><a href="#cb6-77" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**one inpatient claim** carrying a code from the condition's list; or</span>
-<span id="cb6-78"><a href="#cb6-78" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**a second record of any other kind** carrying one: hospital outpatient, physician/supplier, skilled nursing, home health or other institutional claims.</span>
+<span id="cb6-78"><a href="#cb6-78" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**a second claim of any other kind** carrying one, on a later service date: hospital outpatient, physician/supplier, skilled nursing, home health or other institutional claims.</span>
 <span id="cb6-79"><a href="#cb6-79" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-80"><a href="#cb6-80" aria-hidden="true" tabindex="-1"></a>Records are counted one at a time rather than grouped into visits, and the diagnosis date is the first day of service on the record that establishes the diagnosis. The rule, and the decision still open on it, are set out under <span class="co">[</span><span class="ot">How a case is found in claims</span><span class="co">](study_cases_controls.qmd#how-a-case-is-found-in-claims)</span>.</span>
+<span id="cb6-80"><a href="#cb6-80" aria-hidden="true" tabindex="-1"></a>With {usRds} versions from 29 November 2026 onward, records on the same service date count once; earlier versions counted each record. The diagnosis date is the first day of service on the claim that meets the rule. The code does not yet limit the gap between the two claims. The rule settled for cryptococcosis, and how the code differs from it, are set out under <span class="co">[</span><span class="ot">How a case is found in claims</span><span class="co">](study_cases_controls.qmd#how-a-case-is-found-in-claims)</span>.</span>
 <span id="cb6-81"><a href="#cb6-81" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-82"><a href="#cb6-82" aria-hidden="true" tabindex="-1"></a>In parallel, Medicare coverage history is retrieved for all transplant recipients from the <span class="in">`payhist`</span> file, which is part of the Core dataset.  These data will be used to confirm continuous enrollment during the analytic period. We verify the absence of gaps indicating missing data, noting that every subsequent period in the dataset for a patient starts the day after the previous period ends and thereby supporting valid longitudinal assessment of diagnoses and downstream cost analyses. </span>
 <span id="cb6-83"><a href="#cb6-83" aria-hidden="true" tabindex="-1"></a></span>
@@ -1415,7 +1415,7 @@ div.callout-Pending.callout-style-default .callout-icon::before, div.callout-Pen
 <span id="cb6-96"><a href="#cb6-96" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-97"><a href="#cb6-97" aria-hidden="true" tabindex="-1"></a>This code block then extends the STROBE flowchart by integrating diagnosis timing, eligibility criteria, and coverage requirements to finalize the analytic cohorts. Patients are classified as cryptococcosis cases or potential controls based on the presence and timing of diagnosis, and sequential exclusion criteria are applied to ensure incident disease, adult status at diagnosis, and appropriate calendar-time eligibility. </span>
 <span id="cb6-98"><a href="#cb6-98" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-99"><a href="#cb6-99" aria-hidden="true" tabindex="-1"></a>The <span class="in">`verify_medicare_primary()`</span> function from the {usRds} package is used to confirm that patients with a cryptococcus diagnosis have Medicare primary coverage for at least 365 days prior to the cryptococcus diagnosis date, so that a diagnosis established earlier in that year would have been seen. This makes it more likely that the diagnosis is new, but does not prove it (<span class="co">[</span><span class="ot">What a claims-based definition can and cannot show</span><span class="co">](study_cases_controls.qmd#what-a-claims-based-definition-can-and-cannot-show)</span>).</span>
+<span id="cb6-99"><a href="#cb6-99" aria-hidden="true" tabindex="-1"></a>The <span class="in">`verify_medicare_primary()`</span> function from the {usRds} package is used to confirm that patients with a cryptococcus diagnosis have Medicare primary coverage for at least 365 days prior to the cryptococcus diagnosis date, so that claims observed during that year would have shown the rule being met earlier. This makes it more likely that the diagnosis is new, but does not prove it (<span class="co">[</span><span class="ot">What a claims-based definition can and cannot show</span><span class="co">](study_cases_controls.qmd#what-a-claims-based-definition-can-and-cannot-show)</span>).</span>
 <span id="cb6-100"><a href="#cb6-100" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-101"><a href="#cb6-101" aria-hidden="true" tabindex="-1"></a>These steps culminate in the final case and control cohorts, with all inclusion and exclusion decisions explicitly tracked and visualized in the updated STROBE flow diagram.</span>
 <span id="cb6-102"><a href="#cb6-102" aria-hidden="true" tabindex="-1"></a></span>
