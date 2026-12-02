@@ -88,7 +88,7 @@ Subsequently, key diagnosis dates, including the date of cryptococcosis diagnosi
 
 This code block then extends the STROBE flowchart by integrating diagnosis timing, eligibility criteria, and coverage requirements to finalize the analytic cohorts. Patients are classified as cryptococcosis cases or potential controls based on the presence and timing of diagnosis, and sequential exclusion criteria are applied to ensure incident disease, adult status at diagnosis, and appropriate calendar-time eligibility. 
 
-The `verify_medicare_primary()` function from the {usRds} package is used to confirm that patients with a cryptococcus diagnosis have Medicare primary coverage for at least 365 days prior to the cryptococcus diagnosis date, so that a diagnosis established earlier in that year would have been seen. This makes it more likely that the diagnosis is new, but does not prove it ([What a claims-based definition can and cannot show](study_cases_controls.qmd#what-a-claims-based-definition-can-and-cannot-show)).
+The `verify_medicare_primary()` function from the {usRds} package is used to confirm that patients with a cryptococcus diagnosis have Medicare primary coverage for at least 365 days prior to the cryptococcus diagnosis date, so that claims observed during that year would have shown the rule being met earlier. This makes it more likely that the diagnosis is new, but does not prove it ([What a claims-based definition can and cannot show](study_cases_controls.qmd#what-a-claims-based-definition-can-and-cannot-show)).
 
 These steps culminate in the final case and control cohorts, with all inclusion and exclusion decisions explicitly tracked and visualized in the updated STROBE flow diagram.
 
